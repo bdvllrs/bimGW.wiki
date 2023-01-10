@@ -21,8 +21,10 @@ git clone git@github.com:bdvllrs/bimGW.git & cd bimGW
 Install the project in "editable" mode so you can still edit files.
 Before doing this, you probably want to create a new virtual environment for the project.
 ```bash
-pip install . -e
+pip install -e ".[all]"
 ```
+
+Note: `[all]` allows downloading the wandb dependency for experiment logging.
 
 # Up next
 [Project Architecture →](https://github.com/bdvllrs/bimGW/wiki/Project-Architecture)
