@@ -4,6 +4,8 @@ Workspace Module specialist inherit from the `bim_gw.modules.workspace_module.Wo
 
 They are unimodal modules which can encode an input in its domain into (a) latent vector(s), and recreate an output of the domain given the latent vector(s).
 
+![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/d24a9c3bab2cac8b8ad724710714b8ec06223e06/images/architecture.png)
+
 ## Methods to implement
 It must implement the methods:
 * `encode(self, x)`: encode the input domain into a latent representation (vector form). Returns either one pytorch tensor, or a list of pytorch tensors.
