@@ -22,10 +22,10 @@ A lot of utility functions.
 Contains the configuration files written in YAML format. For more information, see [Configuration](https://github.com/bdvllrs/bimGW/wiki/Configuration).
 
 ## `./scripts`
-Contains all scripts related to the project
+Contains all scripts related to the project.
 
 What's the difference between `./bim_gw/scripts` and `./scripts`? 
-> The scripts in `./scripts` are standalone and can be ran directly if the configuration files are properly set. On the other hand, the scripts in `./bim_gw/scripts` requires you to set all configuration arguments.
+> The scripts in `./scripts` are standalone and can be run directly if the configuration files are properly set. On the other hand, the scripts in `./bim_gw/scripts` require you to set all configuration arguments.
 > This allows users that installed the package using pip can still train models with a minimal amount of code.
 
 Useful scripts will be detailed in the relevant future sections.
