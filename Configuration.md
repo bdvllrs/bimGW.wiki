@@ -1,0 +1,1 @@
+The configuration files are in the `config` folder.
