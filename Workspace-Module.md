@@ -22,3 +22,7 @@ To compute an accuracy on classication part of the model, the attribute `self.re
 * `predictions`: output of the `self.decode` method.
 * `targets`: output of the dataloader for this domain.
 The method must return `acc_metric(pred, target)`.
+
+
+# Up next
+[← Unimodal modules](https://github.com/bdvllrs/bimGW/wiki/Workspace-Module) | [Global Workspace Module →](https://github.com/bdvllrs/bimGW/wiki/Global-Workspace-Module)
