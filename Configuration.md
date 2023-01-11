@@ -1,4 +1,29 @@
-The configuration files are in the `config` folder.
+## Generalities
+The configuration files are placed in the `config` folder.
 
-# Up next
+In the project, to load the configuration, use
+```python
+from bim_gw.utils.utils import get_args
+
+args = get_args(debug=False, additional_config_files=None, cli=True)
+```
+[OmegaConf](https://omegaconf.readthedocs.io/en/2.3_branch/) is used to build the configuration.
+
+When calling `get_args`, several sources are [merged together](https://omegaconf.readthedocs.io/en/2.3_branch/usage.html#merging-configurations) to obtain the final arguments:
+1. `config/main.yaml` (versioned);
+2. `config/local.yaml` if it exists (not versioned, you will need to create it);
+3. `config/debug.yaml` if `debug=True` and if the file exists (not versioned, you will need to create it);
+4. additional config files provided in `additional_config_files=["path/to/config.yaml", "../specific_config.yaml"]`;
+5. arguments coming from `sys.argv` if `cli=True`.
+
+The priority of arguments is given by this specific order. This means that the value of an argument provided by CLI will override one in `config/local.yaml`, which will override one in `config/main.yaml`.
+
+You can see `main.yaml` as the default value of the configuration, `local.yaml` are the local argument of the project instance, and CLI arguments are specific to one particular run.
+
+## Config values
+The default configuration file `main.yaml` is commented, so most values should be self-explanatory.
+
+Configuration values for specific modules will be documented in the associated chapter in the following. 
+
+## Up next
 [← Project Architecture](https://github.com/bdvllrs/bimGW/wiki/Project-Architecture) | [Dataset →](https://github.com/bdvllrs/bimGW/wiki/Dataset)
