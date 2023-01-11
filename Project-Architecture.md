@@ -1,4 +1,3 @@
-# Folder architecture
 The project uses [PytTorch Lightning](https://www.pytorchlightning.ai/), a framework based on PyTorch.
 
 ## `./bim_gw`
