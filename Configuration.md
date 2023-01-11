@@ -25,5 +25,19 @@ The default configuration file `main.yaml` is commented, so most values should b
 
 Configuration values for specific modules will be documented in the associated chapter in the following. 
 
+In the wiki, the "dot" notation will be used to refer to nested values. For example, with
+
+```yaml
+vae:
+  batch_size: 1024
+  optim: 
+    lr: 1e-4  # learning rate
+```
+
+`vae.batch_size` and `vae.optim.lr` refer in the configuration above to the batch size and learning rate respectively.
+This reflects how you would access the parameter in the `args` variable in Python using OmegaConf.
+
+Note that in wandb, this is not the case and a "/" instead of "." is used. Also, all parameters are prepended by "parameters/". For example, `vae.optim.lr` becomes `parameters/vae/optim/lr`.
+
 ## Up next
 [← Project Architecture](https://github.com/bdvllrs/bimGW/wiki/Project-Architecture) | [Dataset →](https://github.com/bdvllrs/bimGW/wiki/Dataset)
