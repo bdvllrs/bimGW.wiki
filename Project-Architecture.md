@@ -33,5 +33,5 @@ Useful scripts will be detailed in the relevant future sections.
 ## `./slurm`
 Script to launch jobs on a SLURM cluster. For more information, see [Using SLURM](https://github.com/bdvllrs/bimGW/wiki/Using-SLURM).
 
-# Up next
+## Up next
 [← Getting started](https://github.com/bdvllrs/bimGW/wiki/Getting-started) | [Configuration →](https://github.com/bdvllrs/bimGW/wiki/Configuration)
