@@ -26,5 +26,5 @@ pip install -e ".[all]"
 
 Note: `[all]` allows downloading the wandb dependency for experiment logging.
 
-# Up next
+## Up next
 [Project Architecture →](https://github.com/bdvllrs/bimGW/wiki/Project-Architecture)
