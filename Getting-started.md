@@ -1,4 +1,4 @@
-# Quick install (for use only)
+## Quick install (for use only)
 Install the project from git:
 ```bash
 pip install git+https://github.com/bdvllrs/bimGW.git
@@ -12,7 +12,7 @@ This will **NOT**:
 * allow you to tinker with the project.
 
 
-# Contributing to the project
+## Contributing to the project
 Download the git repository
 ```bash
 git clone git@github.com:bdvllrs/bimGW.git & cd bimGW
