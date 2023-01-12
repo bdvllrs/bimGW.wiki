@@ -40,4 +40,4 @@ This reflects how you would access the parameter in the `args` variable in Pytho
 Note that in wandb, this is not the case and a "/" instead of "." is used. Also, all parameters are prepended by "parameters/". For example, `vae.optim.lr` becomes `parameters/vae/optim/lr`.
 
 ## Up next
-[← Project Architecture](https://github.com/bdvllrs/bimGW/wiki/Project-Architecture) | [Dataset →](https://github.com/bdvllrs/bimGW/wiki/Dataset)
+[← Project Architecture](https://github.com/bdvllrs/bimGW/wiki/Project-Architecture) | [Using trained models](https://github.com/bdvllrs/bimGW/wiki/Using-trained-models)
