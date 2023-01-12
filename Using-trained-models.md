@@ -1,4 +1,74 @@
-...
+For the full model, several checkpoints are required:
+* the checkpoints of the unimodal network
+* the checkpoint of the main GW model
+
+When using our scripts, you can provide the path to the VAE or LM in `global_workspace.{vae_checkpoint, lm_checkpoint}`, and the path to the GW mode in `checkpoint`.
+
+## How to load the model
+```python
+from bim_gw.utils.utils import get_args
+
+args = get_args()
+# get_domains only require img_size if the AttributeModule is loaded. Otherwise, it can be ommited.
+domains = get_domains(args, args.img_size)
+global_workspace = GlobalWorkspace.load_from_checkpoint(args.checkpoint, domain_mods=domains, strict=False)
+```
+
+You can retrieve the different domain models:
+```python
+visual_model = global_workspace.domain_mods['v']
+text_model = global_worskapce.domain_mods['t']
+attr_model = global_workspace.domain_mods['attr']
+```
+The available ones correspond to the one selected in the `global_workspace.selected_domains` configuration value.
+In the following, we will assume we have `global_workspace.selected_domains = ['v', 't']`
+
+Now assuming you have some domain data in the form:
+```python
+domains = {
+    "v": visual_data,  # we will see next chapter how to get data from the dataset
+    "t": text_data
+}
+```
+
+### Encode unimodal data
+
+You can first get the unimodal latent representation using:
+```python
+visual_latent = visual_model.encode(domains['v'])
+```
+or use the helper function to do this automatically for all domains:
+
+```python
+latent_domains = global_workspace.encode_uni_modal(domains)
+visual_latent = latent_domains['v']
+```
+
+Note: to use the global workspace, prefer the helper over the `domain_mod.encode()` method to avoid shape issues.
+
+### Get multimodal representation
+To get the multimodal latent representation from one domain, use:
+```python
+visual_multimodal_latent = global_workspace.project(latent_domains, keep_domains=['v'])
+text_multimodal_latent = global_workspace.project(latent_domains, keep_domains=['t'])
+averaged_multimodal_latent = global_workspace.project(latent_domains)
+```
+If `keep_domains` is omitted, the GW representation will be the sum of the projection of all domains.
+
+### Get unimodal representations from the GW
+```python
+predicted_latents = global_workspace.adapt(global_workspace.predict(visual_multimodal_latent))
+predicted_text_latent = predicted_latents['t']
+```
+Note that `global_workspace.adapt` is required if we want to obtain prediction in the same form as the input. Otherwise, it is a form fit for the domain loss functions.
+
+### Get back domain data
+You can use the `domain_mod.decode()` method
+```python
+text_description, _, _ = text_model.decode(predicted_text_latent)
+```
 
 ## Up next
+The rest of the information now is for people who want to understand the code or want to contribute to the project.
+
 [← Configuration](https://github.com/bdvllrs/bimGW/wiki/Configuration) | [Dataset →](https://github.com/bdvllrs/bimGW/wiki/Dataset)
