@@ -34,4 +34,4 @@ It generates different files and folders:
 
 
 ## Up next
-[← Configuration](https://github.com/bdvllrs/bimGW/wiki/Configuration) | [Unimodal modules →](https://github.com/bdvllrs/bimGW/wiki/Workspace-Module)
+[Using trained models](https://github.com/bdvllrs/bimGW/wiki/Using-trained-models) | [Unimodal modules →](https://github.com/bdvllrs/bimGW/wiki/Workspace-Module)
