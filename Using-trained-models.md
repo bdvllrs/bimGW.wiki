@@ -10,8 +10,8 @@ from bim_gw.utils.utils import get_args
 
 args = get_args()
 # get_domains only require img_size if the AttributeModule is loaded. Otherwise, it can be ommited.
-domains = get_domains(args, args.img_size)
-global_workspace = GlobalWorkspace.load_from_checkpoint(args.checkpoint, domain_mods=domains, strict=False)
+domain_mods = get_domains(args, args.img_size)
+global_workspace = GlobalWorkspace.load_from_checkpoint(args.checkpoint, domain_mods=domain_mods, strict=False)
 ```
 
 You can retrieve the different domain models:
