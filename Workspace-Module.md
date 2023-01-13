@@ -4,20 +4,72 @@ Workspace Module specialist inherit from the `bim_gw.modules.workspace_module.Wo
 
 They are unimodal modules which can encode an input in its domain into (a) latent vector(s), and recreate an output of the domain given the latent vector(s).
 
-![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/d24a9c3bab2cac8b8ad724710714b8ec06223e06/images/architecture.png)
+![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/ffc77d1d068f3544f6dd3e9a6fc94d3f99cac3f8/images/architecture.png)
+## Attributes
+It must have the following attributes:
+* `WorkspaceModule.output_dims = [z_size]` a list of dimension for all the latent vectors. For example, if your latent representation contains a vector of dimension 2, and one of dim 3, `self.output_dims = [2, 3]`.
+* `WorkspaceModule.decoder_activation_fn = [torch.tanh]` a list of activation function for the corresponding latent vectors.
+* `WorkspaceModule.losses = [F.mse_loss]` a list of losses to evaluate the GW translations. The loss must compare between the output of `GlobalWorkspace.predict(s)` and `WorkspaceModule.encode(x)`.
+Note that there is no `.adapt` here.
 
 ## Methods to implement
 It must implement the methods:
-* `encode(self, x)`: encode the input domain into a latent representation (vector form). Returns either one pytorch tensor, or a list of pytorch tensors.
-* `decode(self, z)`: decode te latent representation into the domain space. Takes in a vector or a list of latent vectors, depending on what the encode method returns.
+* `WorkspaceModule.encode(x)`: encode the input domain into a latent representation (vector form). Returns either one PyTorch tensor, or a list of PyTorch tensors.
+* `WorkspaceModule.decode(z)`: decode the latent representation into the domain space. Takes in a vector or a list of latent vectors, depending on what the encode method returns.
+* `WorkspaceModule.adapt(z)`: adapt the output of the model through the GW. This can negate some effects due to the "decoder_activation_fn".
+* `WorkspaceModule.log_domain(logger, x, name, max_examples=None, step=None)` logic to log domain data to a logger (wandb, tensorboard, ...). `logger` is a PytorchLigthning logger (wandb, tensorboard, ...); `x` is the **raw** domain data (as after a `.decode()`); `name` is the log_name; `max_examples` is the number of examples to log; `step` is the step value for the logger.
 
-## Attributes
-It must have the following attributes:
-* `output_dims: list` a list of dimension for all the latent vectors. For example, if your latent representation contains a vector of dimension 2, and one of dim 3, `self.output_dims = [2, 3]`.
-* `decoder_activation_fn: list` a list of activation function for the corresponding latent vectors.
+
+## When is `WorkspaceModule.adapt(z)` useful?
+A typical example is when using classification, you might want to use a cross entropy loss.
+Here is a module example
+```python
+from torch.nn import functional as F
+
+def nll_loss(x, y):
+    y = torch.argmax(y, 1)  # the inputs and targets are always the same format, so is a one-hot vector
+    return F.nll_loss(x, y)
+
+
+class ClassificationModule(WorkspaceModule):
+    def __init__(self, num_classes):
+        super().__init__()
+
+        self.num_classes = num_classes
+
+        self.output_dims = [num_classes]  # One classification with num_classes defines the output dimensions
+        self.decoder_activation_fn = [torch.nn.LogSoftmax(dim=1)]  # Apply a softmax to prepare for the Negative Log-Likelyhood loss
+        # This means that after translation from the GW, a log-softmax function will be applied.
+        # Note that this is not the same format than the latent representation coming from encode.
+        # We will need to change this with self.adapt.
+        self.losses = [nll_loss]
+
+    def encode(self, x):
+        # we assume x is an integer representing the class
+        # we need to transform it into a one-hot vector
+        return F.one_hot(x, self.num_classes).type_as(torch.float32)
+
+    def adapt(self, z):
+        # now the input is a log-softmax. We want a one-hot vector (or close to one)
+        # We simply need to use the exponential!
+        return z.exp()
+   
+    def decode(self, z):
+        # Now we want to go back to the integer class
+        return torch.argmax(z, dim=-1)
+
+    def log_domain(self, logger, x, name, max_examples=None, step=None):
+        # here is the logic to log to wandb (for example)
+        # here we will just log the class as a text
+        if logger is not None:
+            classes = x[:max_examples].unsqueeze(1).tolist()
+            logger.log_table(name, columns=['class'], data=classes, step=step)
+```
+
+Congratulations, this is a full unimodal module for some categorical data!
 
 ## Accuracy
-To compute an accuracy on classication part of the model, the attribute `self.requires_acc_computation` must be set to True and the method `compute_acc(self, acc_metric, predictions, targets)` implemented.
+To compute an accuracy on the classification part of the model, the attribute `self.requires_acc_computation` must be set to True and the method `compute_acc(self, acc_metric, predictions, targets)` implemented.
 * `acc_metric`: the accuracy metric over steps or epochs. `acc_metric(pred, target)` 
 * `predictions`: output of the `self.decode` method.
 * `targets`: output of the dataloader for this domain.
