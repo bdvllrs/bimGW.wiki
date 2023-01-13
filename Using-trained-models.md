@@ -68,6 +68,9 @@ You can use the `domain_mod.decode()` method
 text_description, _, _ = text_model.decode(predicted_text_latent)
 ```
 
+## Summary of the functions
+![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/ffc77d1d068f3544f6dd3e9a6fc94d3f99cac3f8/images/architecture.png)
+
 ## Up next
 The rest of the information now is for people who want to understand the code or want to contribute to the project.
 
