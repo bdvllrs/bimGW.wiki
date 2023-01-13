@@ -2,7 +2,7 @@ Workspace Module specialist inherit from the `bim_gw.modules.workspace_module.Wo
 
 They are unimodal modules which can encode an input in its domain into (a) latent vector(s), and recreate an output of the domain given the latent vector(s).
 
-![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/ffc77d1d068f3544f6dd3e9a6fc94d3f99cac3f8/images/architecture.png)
+![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/8abc2a46ee74c7168d6fa0ac964f916f113f51cf/images/architecture.png)
 ## Attributes
 It must have the following attributes:
 * `WorkspaceModule.output_dims = [z_size]` a list of dimension for all the latent vectors. For example, if your latent representation contains a vector of dimension 2, and one of dim 3, `self.output_dims = [2, 3]`.
