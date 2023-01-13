@@ -1,5 +1,3 @@
-# Workspace Modules
-
 Workspace Module specialist inherit from the `bim_gw.modules.workspace_module.WorkspaceModule` class.
 
 They are unimodal modules which can encode an input in its domain into (a) latent vector(s), and recreate an output of the domain given the latent vector(s).
@@ -76,5 +74,5 @@ To compute an accuracy on the classification part of the model, the attribute `s
 The method must return `acc_metric(pred, target)`.
 
 
-# Up next
+## Up next
 [← Dataset](https://github.com/bdvllrs/bimGW/wiki/Dataset) | [Global Workspace Module →](https://github.com/bdvllrs/bimGW/wiki/Global-Workspace-Module)
