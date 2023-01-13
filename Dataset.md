@@ -45,9 +45,20 @@ local_args = args.global_workspace
 local_args = OmegaConf.create({
   "batch_size": 32,
   "prop_labelled_images": 1.,  # proportion of paired examples. 1 => all dataset is paired, 0 => no paired example.
-  "remove_sync_domains": None,  # whether to have some synchronization combination removed. If [["v", "attr"]], there will be no vision and attribute pairs used for training.
-  "split_ood": False,  # (bool) whether to train with a specific distribution split and test with in_dist and out-of-distribution sets.
-  "selected_domains": ["v"]  # domains to load in the dataset. Here we only get visual data.
+  "remove_sync_domains": None,  # whether to have some synchronization combination removed. 
+                                # If [["v", "attr"]], there will be no vision and attribute pairs used for training.
+  "split_ood": False,  # (bool) whether to train with a specific distribution split and
+                       # test with in_dist and out-of-distribution sets.
+  "selected_domains": ["v"],  # domains to load in the dataset. Here we only get visual data.
+  # ======
+  # Optional parameters
+  # ======
+  "use_pre_saved": true,  # whether to use pre-saved latents instead of the unimodal module. Particularly useful for the visual domains.
+                          # If true, will use args.global_workspace.load_pre_saved_latents parameter to load the saved latents.
+                          # More details in the next chapter.
+  "sync_uses_whole_dataset": false,  # whether to use th 1 000 000 examples. 
+                                     # If false, only the first 500 000. 
+                                     # Keep at false unless you know what you are doing.
 })
 
 data = load_dataset(args, local_args)  # SimpleShapesDataModule instance
