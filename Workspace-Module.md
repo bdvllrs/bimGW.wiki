@@ -73,6 +73,32 @@ To compute an accuracy on the classification part of the model, the attribute `s
 * `targets`: output of the dataloader for this domain.
 The method must return `acc_metric(pred, target)`.
 
+## How to add a new WorkspaceModule?
+There is no fancy repository... just a [`bim_gw.scripts.utils.get_domains`](https://github.com/bdvllrs/bimGW/blob/master/bim_gw/scripts/utils.py) helper that loads the correct modules from the configuration.
+
+If you want to make your module available, first decide on a name to use in the configuration value `global_workspace.selected_domains`, and add a condition in the `bim_gw.scripts.utils.get_domain` function.
+This function should load a pre-trained checkpoint. You may need to add configuration values.
+
+## Faster training with `pre_saved_latents`
+If loading the raw data, or the `encode` and `decode` method are slow, you may want to save already encoded versions of the module.
+
+In the configuration, add the path name for the module in the `global_workspace.load_pre_saved_lantents` configuration value, and set `global_workspace.use_pre_saved = true`.
+
+For example, you might already want it for the visual module:
+```yaml
+...
+global_workspace:
+  ...
+  use_pre_saved: true
+  load_pre_saved_latents: 
+    v: "name_of_file.npy"  # this does not exist yet
+  ...
+```
+To create the file, then use the script `scripts/save_unimodal_latents.py`. It will use the checkpoint that `get_domains` is loading (so for visual, the `global_workspace.vae_checkpoint` configuration value).
+
+That's it! Next time you run `scripts/train.py`, it will use the pre_saved_latents instead of the original module's methods.
+
+
 
 ## Up next
 [← Dataset](https://github.com/bdvllrs/bimGW/wiki/Dataset) | [Global Workspace Module →](https://github.com/bdvllrs/bimGW/wiki/Global-Workspace-Module)
