@@ -20,7 +20,7 @@ The dataset is created in the location given by `simple_shapes_path`.
 
 It generates:
 * 1 000 000 training samples: Only the first 500 000 are actually used during training. The other 500 000 were created if we wanted to separate the data used for the unmatched and matched examples, which was not done in the end.
-* 50 000 val and 50 000 text examples.
+* 50 000 validation and 50 000 test examples.
 
 
 It generates different files and folders:
