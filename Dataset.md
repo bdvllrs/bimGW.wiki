@@ -1,3 +1,4 @@
+
 ## Creating the dataset
 The dataset is generated using the `scripts/create_shape_dataset.py` script.
 It generates a training, validation and testing set of 3 different domains: visual (v), attributes (attr), and text (t).
@@ -29,9 +30,65 @@ It generates different files and folders:
 * the text caption choices in the `$split_caption_choices.npy` (choices used to create the text structure using the [text generator](https://github.com/bdvllrs/attributes-to-language));
 * the BERT features in the files `$split_${fetchers.t.bert_latents}`;
 
-## Dataset classes
+## Load data
+```python  
+from bim_gw.datasets import load_dataset
+from bim_gw.utils import get_args
+from omegaconf import OmegaConf
 
 
+args = get_args()
 
+# In most cases
+local_args = args.global_workspace
+# If you want more control. For instance when training a unimodal module.
+local_args = OmegaConf.create({
+  "batch_size": 32,
+  "prop_labelled_images": 1.,  # proportion of paired examples. 1 => all dataset is paired, 0 => no paired example.
+  "remove_sync_domains": None,  # whether to have some synchronization combination removed. If [["v", "attr"]], there will be no vision and attribute pairs used for training.
+  "split_ood": False,  # (bool) whether to train with a specific distribution split and test with in_dist and out-of-distribution sets.
+  "selected_domains": ["v"]  # domains to load in the dataset. Here we only get visual data.
+})
+
+data = load_dataset(args, local_args)  # SimpleShapesDataModule instance
+data.prepare_data()
+data.setup()
+
+# {test, val}_dataloader[0] is the "in distribution" and the {test, val}_dataloader[1] is the "out of distribution" dataset if an OOD split is set.
+test_dataloader = iter(data.test_dataloader()[0])  
+available_domain_masks, domains = split_domains_available_domains(next(test_dataloader))
+# `available_domain_masks` is a dictionary of keys domain_name, and values a mask with True or False depending if the domain is available in `domains`.
+
+available_vision_domains = domains['v'][available_domain_masks['v']]  # only keep items where a visual information is available.
+# The unavailable items are filled with 0 values.
+# Note that only the training set has masked items. All samples from the validation and test sets are matched.
+```
+
+### More on the dataset classes
+In the backend, `load_dataset` will instantiate the `bim_gw.datasets.simple_shapes.data_modules.SimpleShapesDataModule` [datamodule](https://pytorch-lightning.readthedocs.io/en/latest/data/datamodule.html) class.
+This class instantiates three `bim_gw.datasets.simple_shapes.datasets.SimpleShapesDataset` classes for training, validation, and testing.
+
+#### `SimpleShapesDataModule` useful properties and methods
+_Note: we will use the `data` variable as an instance of this class._
+
+* `data.shapes_train`, `data.shapes_val`, `data.shapes_test` the SimpleShapesDataset instances.
+* `data.train_dataloader(shuffle=True)`, by default, shuffle is enabled.
+* `data.val_dataloader()`, `data.test_dataloader()`
+
+#### `SimpleShapesDataset`
+```python
+dataset = data.shapes_train
+```
+Typical dataset access:
+* `len(dataset)`, size of the dataset;
+* `domain_mask, *item_data = dataset[k]`, get first item.
+
+
+#### Data fetchers
+`SimpleShapesDataset` uses data fetchers in `bim_gw.datasets.simple_shapes.fetchers` to fetch domain-related information from the dataset.
+
+* `domain_fetcher.get_null_item()` return the 0 item when the item is masked
+* `domain_fetcher.get_item(k)` return domain-specific data
+* `domain_fetcher.get_items(k)` returns transformed domain-specific data if k is not None, otherwise `domain_fetcher.get_null_item()`.
 ## Up next
 [← Using trained models](https://github.com/bdvllrs/bimGW/wiki/Using-trained-models) | [Unimodal modules →](https://github.com/bdvllrs/bimGW/wiki/Workspace-Module)
