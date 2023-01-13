@@ -76,8 +76,8 @@ available_vision_domains = domains['v'][available_domain_masks['v']]  # only kee
 ```
 
 ### More on the dataset classes
-In the backend, `load_dataset` will instantiate the `bim_gw.datasets.simple_shapes.data_modules.SimpleShapesDataModule` [datamodule](https://pytorch-lightning.readthedocs.io/en/latest/data/datamodule.html) class.
-This class instantiates three `bim_gw.datasets.simple_shapes.datasets.SimpleShapesDataset` classes for training, validation, and testing.
+In the backend, `load_dataset` will instantiate the [`bim_gw.datasets.simple_shapes.data_modules.SimpleShapesDataModule`](https://github.com/bdvllrs/bimGW/blob/master/bim_gw/datasets/simple_shapes/data_modules.py) [datamodule](https://pytorch-lightning.readthedocs.io/en/latest/data/datamodule.html) class.
+This class instantiates three [`bim_gw.datasets.simple_shapes.datasets.SimpleShapesDataset`](https://github.com/bdvllrs/bimGW/blob/master/bim_gw/datasets/simple_shapes/datasets.py) classes for training, validation, and testing.
 
 #### `SimpleShapesDataModule` useful properties and methods
 _Note: we will use the `data` variable as an instance of this class._
@@ -96,7 +96,7 @@ Typical dataset access:
 
 
 #### Data fetchers
-`SimpleShapesDataset` uses data fetchers in `bim_gw.datasets.simple_shapes.fetchers` to fetch domain-related information from the dataset.
+`SimpleShapesDataset` uses data fetchers in [`bim_gw.datasets.simple_shapes.fetchers`](https://github.com/bdvllrs/bimGW/blob/master/bim_gw/datasets/simple_shapes/fetchers.py) to fetch domain-related information from the dataset.
 
 * `domain_fetcher.get_null_item()` return the 0 item when the item is masked
 * `domain_fetcher.get_item(k)` return domain-specific data
