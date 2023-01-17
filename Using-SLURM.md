@@ -49,7 +49,7 @@ slurm:
   slurm:
       "-J": "name_of_job"
       ...
-      "--output": "--output": "path/to/store/logs/%A_%a.log"
+      "--output": "path/to/store/logs/%A_%a.log"
       "--array": "auto"  # start an array job. "auto" is automatically filled with the number of runs in the grid search.
 
 losses:
