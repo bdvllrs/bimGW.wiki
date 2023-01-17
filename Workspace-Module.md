@@ -1,15 +1,17 @@
-Workspace Module specialist inherits from the `bim_gw.modules.workspace_module.WorkspaceModule` class.
+Workspace Module specialist inherits from the `bim_gw.modules.domain_modules.DomainModule` class.
 
 They are unimodal modules that can encode an input in its domain into (a) latent vector(s) and recreate an output of the domain given the latent vector(s).
 
-![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/8abc2a46ee74c7168d6fa0ac964f916f113f51cf/images/architecture.png)
+![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/d6ea01b805f3b3b053e7132fda27acf754965121/images/architecture.png)
 
 ## Attributes
 It must have the following attributes:
 * `WorkspaceModule.output_dims = [z_size]` is a list of dimensions for all the latent vectors. For example, if your latent representation contains a vector of dimension 2 and one of dim 3, `self.output_dims = [2, 3]`.
 * `WorkspaceModule.decoder_activation_fn = [torch.tanh]` a list of activation functions for the corresponding latent vectors.
-* `WorkspaceModule.losses = [F.mse_loss]` a list of losses to evaluate the GW translations. The loss must compare the output of `GlobalWorkspace.predict(s)` and `WorkspaceModule.encode(x)`.
-Note that there is no `.adapt` here.
+* `WorkspaceModule.losses = [F.mse_loss]` a list of losses to evaluate the GW translations. The loss must compare the output of `GlobalWorkspace.predict(s)` and `WorkspaceModule.encode(x)` (note that there is no `.adapt` here).
+* `WorkspaceModule.workspace_encoder_cls` (optional) is the class to translate the unimodal latent representations to the GW. The default is a generic domain encoder.
+* `WorkspaceModule.workspace_decoder_cls` (optional) is the class to translate the GW representation to the unimodal latent representation. The default is a generic domain decoder.
+
 
 ## Methods to implement
 It must implement the methods:
@@ -42,6 +44,8 @@ class ClassificationModule(WorkspaceModule):
         # Note that this is not the same format as the latent representation coming from encode.
         # We will need to change this with self.adapt.
         self.losses = [nll_loss]
+
+        # We will use the default encoder and decoders, so there is no need to specify `self.workspace_encoder_cls` and `self.workspace_decoder_cls`.
 
     def encode(self, x):
         # we assume x is an integer representing the class
