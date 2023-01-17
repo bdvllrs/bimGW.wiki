@@ -12,14 +12,14 @@ You can configure the generation of the dataset from the config. Here are the re
 
 * `seed` seeds the generation of the dataset.
 * `img_size` width and height of the images.
-* `simple_shapes_path` where to save the dataset. See below for the structure of the generated dataset.
+* `simple_shapes_path` where to save the dataset. Please take a look below for the structure of the generated dataset.
 * `fetchers.t.bert_latents` where to save the BERT features of the text domain. It is a `.npy` file.
 
 ## Generated dataset
 The dataset is created in the location given by `simple_shapes_path`.
 
 It generates:
-* 1 000 000 training samples: Only the first 500 000 are actually used during training. The other 500 000 were created if we wanted to separate the data used for the unmatched and matched examples, which was not done in the end.
+* 1 000 000 training samples: Only the first 500 000 are used during training. The other 500 000 were created if we wanted to separate the data used for the unmatched and matched examples, which still needs to be done in the end.
 * 50 000 validation and 50 000 test examples.
 
 
@@ -45,7 +45,7 @@ local_args = args.global_workspace
 local_args = OmegaConf.create({
   "batch_size": 32,
   "prop_labelled_images": 1.,  # proportion of paired examples. 1 => all dataset is paired, 0 => no paired example.
-  "remove_sync_domains": None,  # whether to have some synchronization combination removed. 
+  "remove_sync_domains": None,  # whetherremove some synchronization combinationoved. 
                                 # If [["v", "attr"]], there will be no vision and attribute pairs used for training.
   "split_ood": False,  # (bool) whether to train with a specific distribution split and
                        # test with in_dist and out-of-distribution sets.
@@ -87,7 +87,7 @@ _Note: we will use the `data` variable as an instance of this class._
 * `data.val_dataloader()`, `data.test_dataloader()`
 
 The `__init__` of the DataModule class should also add unimodal domain loader callbacks associated with this dataset.
-The next chapter will detail module registries, and how to add domain callbacks.
+The next chapter will detail module registries and how to add domain callbacks.
 
 #### `SimpleShapesDataset`
 ```python
@@ -103,6 +103,6 @@ Typical dataset access:
 
 * `domain_fetcher.get_null_item()` return the 0 item when the item is masked
 * `domain_fetcher.get_item(k)` return domain-specific data
-* `domain_fetcher.get_items(k)` returns transformed domain-specific data if k is not None, otherwise, `domain_fetcher.get_null_item()`.
+* `domain_fetcher.get_items(k)` returns transformed domain-specific data if k is not ; otherwisewise, `domain_fetcher.get_null_item()`.
 ## Up next
 [← Using trained models](https://github.com/bdvllrs/bimGW/wiki/Using-trained-models) | [Unimodal modules →](https://github.com/bdvllrs/bimGW/wiki/Workspace-Module)
