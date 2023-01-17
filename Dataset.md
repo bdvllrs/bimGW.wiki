@@ -1,7 +1,7 @@
 
 ## Creating the dataset
 The dataset is generated using the `scripts/create_shape_dataset.py` script.
-It generates a training, validation and testing set of 3 different domains: visual (v), attributes (attr), and text (t).
+It generates a training, validation, and testing set of 3 different domains: visual (v), attributes (attr), and text (t).
 
 Here are some visual examples:
 
@@ -13,7 +13,7 @@ You can configure the generation of the dataset from the config. Here are the re
 * `seed` seeds the generation of the dataset.
 * `img_size` width and height of the images.
 * `simple_shapes_path` where to save the dataset. See below for the structure of the generated dataset.
-* `fetchers.t.bert_latents` where to save the BERT features of the text domain. Is be a `.npy` file.
+* `fetchers.t.bert_latents` where to save the BERT features of the text domain. It is a `.npy` file.
 
 ## Generated dataset
 The dataset is created in the location given by `simple_shapes_path`.
@@ -24,7 +24,7 @@ It generates:
 
 
 It generates different files and folders:
-* `train`, `val` and `test` folders with the different images;
+* `train`, `val`, and `test` folders with the different images;
 * the attributes in the files `$split_labels.npy` with `$split` in `['train', 'val', 'test']`;
 * the text captions in the files `$split_captions.npy`;
 * the text caption choices in the `$split_caption_choices.npy` (choices used to create the text structure using the [text generator](https://github.com/bdvllrs/attributes-to-language));
@@ -41,7 +41,7 @@ args = get_args()
 
 # In most cases
 local_args = args.global_workspace
-# If you want more control. For instance when training a unimodal module.
+# If you want more control. For instance, when training a unimodal module.
 local_args = OmegaConf.create({
   "batch_size": 32,
   "prop_labelled_images": 1.,  # proportion of paired examples. 1 => all dataset is paired, 0 => no paired example.
@@ -56,7 +56,7 @@ local_args = OmegaConf.create({
   "use_pre_saved": true,  # whether to use pre-saved latents instead of the unimodal module. Particularly useful for the visual domains.
                           # If true, will use args.global_workspace.load_pre_saved_latents parameter to load the saved latents.
                           # More details in the next chapter.
-  "sync_uses_whole_dataset": false,  # whether to use th 1 000 000 examples. 
+  "sync_uses_whole_dataset": false,  # whether to use the 1 000 000 examples. 
                                      # If false, only the first 500 000. 
                                      # Keep at false unless you know what you are doing.
 })
@@ -65,7 +65,7 @@ data = load_dataset(args, local_args)  # SimpleShapesDataModule instance
 data.prepare_data()
 data.setup()
 
-# {test, val}_dataloader[0] is the "in distribution" and the {test, val}_dataloader[1] is the "out of distribution" dataset if an OOD split is set.
+# {test, val}_dataloader[0] is the "in distribution," and the {test, val}_dataloader[1] is the "out of distribution" dataset if an OOD split is set.
 test_dataloader = iter(data.test_dataloader()[0])  
 available_domain_masks, domains = split_domains_available_domains(next(test_dataloader))
 # `available_domain_masks` is a dictionary of keys domain_name, and values a mask with True or False depending if the domain is available in `domains`.
@@ -86,6 +86,9 @@ _Note: we will use the `data` variable as an instance of this class._
 * `data.train_dataloader(shuffle=True)`, by default, shuffle is enabled.
 * `data.val_dataloader()`, `data.test_dataloader()`
 
+The `__init__` of the DataModule class should also add unimodal domain loader callbacks associated with this dataset.
+The next chapter will detail module registries, and how to add domain callbacks.
+
 #### `SimpleShapesDataset`
 ```python
 dataset = data.shapes_train
@@ -100,6 +103,6 @@ Typical dataset access:
 
 * `domain_fetcher.get_null_item()` return the 0 item when the item is masked
 * `domain_fetcher.get_item(k)` return domain-specific data
-* `domain_fetcher.get_items(k)` returns transformed domain-specific data if k is not None, otherwise `domain_fetcher.get_null_item()`.
+* `domain_fetcher.get_items(k)` returns transformed domain-specific data if k is not None, otherwise, `domain_fetcher.get_null_item()`.
 ## Up next
 [← Using trained models](https://github.com/bdvllrs/bimGW/wiki/Using-trained-models) | [Unimodal modules →](https://github.com/bdvllrs/bimGW/wiki/Workspace-Module)
