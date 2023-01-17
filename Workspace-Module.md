@@ -1,26 +1,26 @@
-Workspace Module specialist inherit from the `bim_gw.modules.workspace_module.WorkspaceModule` class.
+Workspace Module specialist inherits from the `bim_gw.modules.workspace_module.WorkspaceModule` class.
 
-They are unimodal modules which can encode an input in its domain into (a) latent vector(s), and recreate an output of the domain given the latent vector(s).
+They are unimodal modules that can encode an input in its domain into (a) latent vector(s) and recreate an output of the domain given the latent vector(s).
 
 ![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/8abc2a46ee74c7168d6fa0ac964f916f113f51cf/images/architecture.png)
 
 ## Attributes
 It must have the following attributes:
-* `WorkspaceModule.output_dims = [z_size]` a list of dimension for all the latent vectors. For example, if your latent representation contains a vector of dimension 2, and one of dim 3, `self.output_dims = [2, 3]`.
-* `WorkspaceModule.decoder_activation_fn = [torch.tanh]` a list of activation function for the corresponding latent vectors.
-* `WorkspaceModule.losses = [F.mse_loss]` a list of losses to evaluate the GW translations. The loss must compare between the output of `GlobalWorkspace.predict(s)` and `WorkspaceModule.encode(x)`.
+* `WorkspaceModule.output_dims = [z_size]` is a list of dimensions for all the latent vectors. For example, if your latent representation contains a vector of dimension 2 and one of dim 3, `self.output_dims = [2, 3]`.
+* `WorkspaceModule.decoder_activation_fn = [torch.tanh]` a list of activation functions for the corresponding latent vectors.
+* `WorkspaceModule.losses = [F.mse_loss]` a list of losses to evaluate the GW translations. The loss must compare the output of `GlobalWorkspace.predict(s)` and `WorkspaceModule.encode(x)`.
 Note that there is no `.adapt` here.
 
 ## Methods to implement
 It must implement the methods:
-* `WorkspaceModule.encode(x)`: encode the input domain into a latent representation (vector form). Returns either one PyTorch tensor, or a list of PyTorch tensors.
+* `WorkspaceModule.encode(x)`: encode the input domain into a latent representation (vector form). Returns either one PyTorch tensor or a list of PyTorch tensors.
 * `WorkspaceModule.decode(z)`: decode the latent representation into the domain space. Takes in a vector or a list of latent vectors, depending on what the encode method returns.
 * `WorkspaceModule.adapt(z)`: adapt the output of the model through the GW. This can negate some effects due to the "decoder_activation_fn".
 * `WorkspaceModule.log_domain(logger, x, name, max_examples=None, step=None)` logic to log domain data to a logger (wandb, tensorboard, ...). `logger` is a PytorchLigthning logger (wandb, tensorboard, ...); `x` is the **raw** domain data (as after a `.decode()`); `name` is the log_name; `max_examples` is the number of examples to log; `step` is the step value for the logger.
 
 
 ## When is `WorkspaceModule.adapt(z)` useful?
-A typical example is when using classification, you might want to use a cross entropy loss.
+A typical example is when using classification, you might want to use a cross-entropy loss.
 Here is a module example
 ```python
 from torch.nn import functional as F
@@ -37,9 +37,9 @@ class ClassificationModule(WorkspaceModule):
         self.num_classes = num_classes
 
         self.output_dims = [num_classes]  # One classification with num_classes defines the output dimensions
-        self.decoder_activation_fn = [torch.nn.LogSoftmax(dim=1)]  # Apply a softmax to prepare for the Negative Log-Likelyhood loss
+        self.decoder_activation_fn = [torch.nn.LogSoftmax(dim=1)]  # Apply a softmax to prepare for the Negative Log-Likelihood loss
         # This means that after translation from the GW, a log-softmax function will be applied.
-        # Note that this is not the same format than the latent representation coming from encode.
+        # Note that this is not the same format as the latent representation coming from encode.
         # We will need to change this with self.adapt.
         self.losses = [nll_loss]
 
@@ -54,12 +54,12 @@ class ClassificationModule(WorkspaceModule):
         return z.exp()
    
     def decode(self, z):
-        # Now we want to go back to the integer class
+        # Now, we want to go back to the integer class
         return torch.argmax(z, dim=-1)
 
     def log_domain(self, logger, x, name, max_examples=None, step=None):
         # here is the logic to log to wandb (for example)
-        # here we will just log the class as a text
+        # here, we will just log the class as a text
         if logger is not None:
             classes = x[:max_examples].unsqueeze(1).tolist()
             logger.log_table(name, columns=['class'], data=classes, step=step)
@@ -68,20 +68,39 @@ class ClassificationModule(WorkspaceModule):
 Congratulations, this is a full unimodal module for some categorical data!
 
 ## Accuracy
-To compute an accuracy on the classification part of the model, the attribute `self.requires_acc_computation` must be set to True and the method `compute_acc(self, acc_metric, predictions, targets)` implemented.
+To compute an accuracy on the classification part of the model, the attribute `self.requires_acc_computation` must be set to True, and the method `compute_acc(self, acc_metric, predictions, targets)` implemented.
 * `acc_metric`: the accuracy metric over steps or epochs. `acc_metric(pred, target)` 
 * `predictions`: output of the `self.decode` method.
 * `targets`: output of the dataloader for this domain.
 The method must return `acc_metric(pred, target)`.
 
 ## How to add a new WorkspaceModule?
-There is no fancy repository... just a [`bim_gw.scripts.utils.get_domains`](https://github.com/bdvllrs/bimGW/blob/master/bim_gw/scripts/utils.py) helper that loads the correct modules from the configuration.
+If you want to make your module available, first decide on a name to use in the configuration value `global_workspace.selected_domains` (here, we will use "`cls`"). This function should load a pre-trained checkpoint. You may need to add configuration values (for example, `global_workspace.cls_checkpoint`).
 
-If you want to make your module available, first decide on a name to use in the configuration value `global_workspace.selected_domains`, and add a condition in the `bim_gw.scripts.utils.get_domain` function.
-This function should load a pre-trained checkpoint. You may need to add configuration values.
+Then you need to add your module to the module registry.
+
+```python
+from bim_gw.utils.domains import DomainRegistry
+
+domain_name = "cls"
+
+def load_cls_domain_callback(args, img_size=None):
+    return ClassificationModule.load_from_checkpoint(args.global_workspace.cls_checkpoint)
+
+# DomainRegistry is a singleton, so DomainRegistry() will load the existing registry.
+DomainRegistry().add(domain_name, load_cls_domain_callback)
+```
+
+That's it! Now the `get_domains` helper function will be able to load your domain module.
+
+Note: Adding the module to the registry needs to be done before calling `get_domains`.
+
+Note 2: A good location to add domains to the registry is when you initialize the data module class.
+
+Note 3: If a domain_name already exists in the registry, the new one will **not** be added.
 
 ## Faster training with `pre_saved_latents`
-If loading the raw data, or the `encode` and `decode` method are slow, you may want to save already encoded versions of the module.
+If loading the raw data or the `encode` and `decode` methods are slow, you may want to save already encoded versions of the module.
 
 In the configuration, add the path name for the module in the `global_workspace.load_pre_saved_lantents` configuration value, and set `global_workspace.use_pre_saved = true`.
 
@@ -95,11 +114,11 @@ global_workspace:
     v: "name_of_file.npy"  # this does not exist yet
   ...
 ```
-To create the file, then use the script `scripts/save_unimodal_latents.py`. It will use the checkpoint that `get_domains` is loading (so for visual, the `global_workspace.vae_checkpoint` configuration value).
+To create the file, then use the script `scripts/save_unimodal_latents.py`. It will use the checkpoint that `get_domains` is loading (for visual, the `global_workspace.vae_checkpoint` configuration value).
 
 That's it! Next time you run `scripts/train.py`, it will use the pre_saved_latents instead of the original module's methods.
 
-_Remark_. For the language domain, the raw data has already been transformed into BERT sequences (at the `fetchers.t.bert_latents` location), so there is no need to add pre saved latent vectors for the BERT features.
+_Remark_. For the language domain, the raw data has already been transformed into BERT sequences (at the `fetchers.t.bert_latents` location), so there is no need to add pre-saved latent vectors for the BERT features.
 
 ## Up next
 [← Dataset](https://github.com/bdvllrs/bimGW/wiki/Dataset) | [Global Workspace Module →](https://github.com/bdvllrs/bimGW/wiki/Global-Workspace-Module)
