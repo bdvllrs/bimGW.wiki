@@ -76,7 +76,7 @@ text_description, _, _ = text_model.decode(predicted_text_latent)
 ```
 
 ## Summary of the functions
-![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/8abc2a46ee74c7168d6fa0ac964f916f113f51cf/images/architecture.png)
+![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/526d93e52b36ca1076690e56ddc395e0342a33d3/images/architecture.png)
 
 ## Up next
 The following chapters are for people who want to understand the code or contribute to the project.
