@@ -10,5 +10,6 @@ This will guide you through using, understanding, and contributing to the projec
 * [Dataset](https://github.com/bdvllrs/bimGW/wiki/Dataset)
 * [Unimodal Modules](https://github.com/bdvllrs/bimGW/wiki/Workspace-Module)
 * [Global Workspace Module](https://github.com/bdvllrs/bimGW/wiki/Global-Workspace-Module)
+* [Downstream tasks](https://github.com/bdvllrs/bimGW/wiki/Downstream-tasks)
 * [Making plots](https://github.com/bdvllrs/bimGW/wiki/Making-plots)
 * [Using SLURM](https://github.com/bdvllrs/bimGW/wiki/Using-SLURM)
