@@ -84,24 +84,24 @@ If you want to make your module available, first decide on a name to use in the 
 Then you need to add your module to the module registry.
 
 ```python
-from bim_gw.utils.domains import DomainRegistry
+from bim_gw.utils.registers import DomainRegister
 
 domain_name = "cls"
 
 def load_cls_domain_callback(args, img_size=None):
     return ClassificationModule.load_from_checkpoint(args.global_workspace.cls_checkpoint)
 
-# DomainRegistry is a singleton, so DomainRegistry() will load the existing registry.
-DomainRegistry().add(domain_name, load_cls_domain_callback)
+# DomainRegister is a singleton, so `DomainRegister()` will load the existing registry.
+DomainRegister().add(domain_name, load_cls_domain_callback)
 ```
 
 That's it! Now the `get_domains` helper function will be able to load your domain module.
 
-Note: Adding the module to the registry needs to be done before calling `get_domains`.
+Note: Adding the module to the register needs to be done before calling `get_domains`.
 
-Note 2: A good location to add domains to the registry is when you initialize the data module class.
+Note 2: A good location to add domains to the register is when you initialize the data module class.
 
-Note 3: If a domain_name already exists in the registry, the new one will **not** be added.
+Note 3: If a domain_name already exists in the register, the new one will **not** be added.
 
 ## Faster training with `pre_saved_latents`
 If loading the raw data or the `encode` and `decode` methods are slow, you may want to save already encoded versions of the module.
