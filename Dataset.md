@@ -82,7 +82,7 @@ This class instantiates three [`bim_gw.datasets.simple_shapes.datasets.SimpleSha
 #### `SimpleShapesDataModule` useful properties and methods
 _Note: we will use the `data` variable as an instance of this class._
 
-* `data.shapes_train`, `data.shapes_val`, `data.shapes_test` the SimpleShapesDataset instances.
+* `data.train_set`, `data.val_set`, `data.test_set` the SimpleShapesDataset instances.
 * `data.train_dataloader(shuffle=True)`, by default, shuffle is enabled.
 * `data.val_dataloader()`, `data.test_dataloader()`
 
@@ -91,7 +91,7 @@ The next chapter will detail module registries and how to add domain callbacks.
 
 #### `SimpleShapesDataset`
 ```python
-dataset = data.shapes_train
+dataset = data.train_set
 ```
 Typical dataset access:
 * `len(dataset)`, size of the dataset;
