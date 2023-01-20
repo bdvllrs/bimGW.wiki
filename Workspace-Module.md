@@ -15,8 +15,8 @@ It must have the following attributes:
 
 ## Methods to implement
 It must implement the methods:
-* `WorkspaceModule.encode(x)`: encode the input domain into a latent representation (vector form). Returns either one PyTorch tensor or a list of PyTorch tensors.
-* `WorkspaceModule.decode(z)`: decode the latent representation into the domain space. Takes in a vector or a list of latent vectors, depending on what the encode method returns.
+* `WorkspaceModule.encode(x)`: encode the input domain into a latent representation (vector form). Returns or a list of PyTorch tensors. The list is required as the latent space can be separated to have different activation functions and loss functions. For example, for the attribute domain of simple shapes, one item is the classification of the shapes, and another is the regression of the attributes.
+* `WorkspaceModule.decode(z)`: decode the latent representation into the domain space. Takes in a list of latent vectors.
 * `WorkspaceModule.adapt(z)`: adapt the output of the model through the GW. This can negate some effects due to the "decoder_activation_fn".
 * `WorkspaceModule.log_domain(logger, x, name, max_examples=None, step=None)` logic to log domain data to a logger (wandb, tensorboard, ...). `logger` is a PytorchLigthning logger (wandb, tensorboard, ...); `x` is the **raw** domain data (as after a `.decode()`); `name` is the log_name; `max_examples` is the number of examples to log; `step` is the step value for the logger.
 
@@ -50,16 +50,17 @@ class ClassificationModule(DomainModule):
     def encode(self, x):
         # we assume x is an integer representing the class
         # we need to transform it into a one-hot vector
-        return F.one_hot(x, self.num_classes).type_as(torch.float32)
+        # we need to return a list of vector, so we just put the one-hot in a list.
+        return [F.one_hot(x, self.num_classes).type_as(torch.float32)]
 
     def adapt(self, z):
         # now the input is a log-softmax. We want a one-hot vector (or close to one)
         # We simply need to use the exponential!
-        return z.exp()
+        return [z[0].exp()]  # we get a list with only one element corresponding to the output of self.encode
    
     def decode(self, z):
         # Now, we want to go back to the integer class
-        return torch.argmax(z, dim=-1)
+        return [torch.argmax(z[0], dim=-1)]  # we get a list with only one element corresponding to the output of self.encode
 
     def log_domain(self, logger, x, name, max_examples=None, step=None):
         # here is the logic to log to wandb (for example)
