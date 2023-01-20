@@ -32,7 +32,7 @@ def nll_loss(x, y):
     return F.nll_loss(x, y)
 
 
-class ClassificationModule(WorkspaceModule):
+class ClassificationModule(DomainModule):
     def __init__(self, num_classes):
         super().__init__()
 
