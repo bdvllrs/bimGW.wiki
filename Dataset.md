@@ -105,12 +105,32 @@ Typical dataset access:
 * `domain_fetcher.get_item(k)` return domain-specific data
 * `domain_fetcher.get_items(k)` returns transformed domain-specific data if k is not ; otherwisewise, `domain_fetcher.get_null_item()`.
 
+## Dataset output format
+Let's get data from a dataloader:
+```python
+test_dataloader = iter(data.test_dataloader()[0])  # keep the in_dist dataloader. Similar to the out-of-distribution one.
+domains = next(test_dataloader)
+```
+
+`domains` is a dictionary where the keys are the domain names (as filled in the configuration value `global_workspace.selected_domains`).
+
+Let's now look at the format of one domain:
+```python
+visual_domain = domains['v']
+```
+
+`visual_domain` is a list that corresponds to the output of the visual data fetcher.
+* `visual_domain[0]` is the domain_mask. It's 0 if the domain is not available and 1 otherwise.
+* `visual_domain[1]` is the image data.
+* `generic_domain[1:]` for images, there is only one raw output (the image), but there can be several. For example, the text domain has BERT attributes, the raw text sentence, and a dictionary containing the choices to generate the sentence structure.
+
+
 ## Dataset Register
 To add a new dataset, register a new dataset entry to the DatasetRegister:
 ```python
 from bim_gw.utils.registers import DatasetRegister
 
-# Callback that instantiate the data module
+# Callback that instantiates the data module
 def load_new_dataset(args, local_args, **kwargs):
   import NewDataModule  # import in the callback to prevent loading unnecessary datasets
 
