@@ -24,7 +24,7 @@ global_workspace = GlobalWorkspace.load_from_checkpoint(args.checkpoint, domain_
 You can retrieve the different domain models:
 ```python
 visual_model = global_workspace.domain_mods['v']
-text_model = global_worskapce.domain_mods['t']
+text_model = global_workspace.domain_mods['t']
 attr_model = global_workspace.domain_mods['attr']
 ```
 The available ones correspond to the one selected in the `global_workspace.selected_domains` configuration value.
