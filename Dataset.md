@@ -128,7 +128,7 @@ visual_domain = domains['v']
 ## Dataset Register
 To add a new dataset, register a new dataset entry to the DatasetRegister:
 ```python
-from bim_gw.utils.registers import DatasetRegister
+from bim_gw.utils import registries
 
 # Callback that instantiates the data module
 def load_new_dataset(args, local_args, **kwargs):
@@ -136,11 +136,10 @@ def load_new_dataset(args, local_args, **kwargs):
 
   return NewDataModule(...)  # instantiate as you need
 
-# DatasetRegister is a singleton, so `DatasetRegister()` will provide the correct register instance.
-DatasetRegister().add("new_dataset", load_new_dataset)
+registries.register_dataset("new_dataset", load_new_dataset)
 ```
 
-After registering, `load_dataset()` can load your dataset. Set the configuration value for `args.current_dataset` to "new_dataset".
+After registering, `registries.get_dataset()` can load your dataset. Set the configuration value for `args.current_dataset` to "new_dataset".
 
 ## Up next
 [← Using trained models](https://github.com/bdvllrs/bimGW/wiki/Using-trained-models) | [Unimodal modules →](https://github.com/bdvllrs/bimGW/wiki/Workspace-Module)
