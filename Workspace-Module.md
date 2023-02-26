@@ -85,20 +85,20 @@ If you want to make your module available, first decide on a name to use in the 
 Then you need to add your module to the module registry.
 
 ```python
-from bim_gw.utils.registers import DomainRegister
+from bim_gw.utils import registries
 
 domain_name = "cls"
 
 def load_cls_domain_callback(args, img_size=None):
     return ClassificationModule.load_from_checkpoint(args.global_workspace.cls_checkpoint)
 
-# DomainRegister is a singleton, so `DomainRegister()` will load the existing registry.
-DomainRegister().add(domain_name, load_cls_domain_callback)
+registries.register_domain(domain_name, load_cls_domain_callback)
+# You can later access one domain with `registries.get_domain(domain_name)`
 ```
 
 That's it! Now the `get_domains` helper function will be able to load your domain module.
 
-Note: Adding the module to the register needs to be done before calling `get_domains`.
+Note: Adding the module to the registry must be done before calling `get_domains`.
 
 Note 2: A good location to add domains to the register is when you initialize the data module class.
 
