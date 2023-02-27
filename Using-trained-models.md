@@ -7,7 +7,7 @@ When using our scripts, you can provide the path to the VAE or LM in `global_wor
 ## How to load the model
 ```python
 from bim_gw.utils.utils import get_args
-from bim_gw.datasets.simple_shapes.data_modules import add_domains_to_registry
+from bim_gw.datasets.simple_shapes.data_modules import add_domains_to_registry as add_simple_shapes_domains_to_registry
 from bim_gw.modules.gw import GlobalWorkspace
 
 args = get_args()
@@ -16,7 +16,7 @@ args = get_args()
 # Typically, necessary domains are added to the domain registry when loading the data module class.
 # As we are skipping this step for now, we will need to load the registry manually. Here, we load the necessary modules
 # for the simple_shapes dataset.
-add_domains_to_registry()  # After this, we can call get_domains without issue.
+add_simple_shapes_domains_to_registry()  # After this, we can call get_domains without issue when using the unimodal modules loaded by the simple shapes dataset.
 domain_mods = get_domains(args, args.img_size)  # load the required modules
 global_workspace = GlobalWorkspace.load_from_checkpoint(args.checkpoint, domain_mods=domain_mods, strict=False)
 ```
