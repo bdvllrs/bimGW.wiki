@@ -17,9 +17,11 @@ It must have the following attributes:
 It must implement the methods:
 * `WorkspaceModule.encode(x)`: encode the input domain into a latent representation (vector form). Returns or a list of PyTorch tensors. The list is required as the latent space can be separated to have different activation functions and loss functions. For example, for the attribute domain of simple shapes, one item is the classification of the shapes, and another is the regression of the attributes.
 * `WorkspaceModule.decode(z)`: decode the latent representation into the domain space. Takes in a list of latent vectors.
-* `WorkspaceModule.adapt(z)`: adapt the output of the model through the GW. This can negate some effects due to the "decoder_activation_fn".
 * `WorkspaceModule.log_domain(logger, x, name, max_examples=None, step=None)` logic to log domain data to a logger (wandb, tensorboard, ...). `logger` is a PytorchLigthning logger (wandb, tensorboard, ...); `x` is the **raw** domain data (as after a `.decode()`); `name` is the log_name; `max_examples` is the number of examples to log; `step` is the step value for the logger.
 
+Optional implementation
+* `WorkspaceModule.adapt(z)`: adapt the output of the model through the GW. This can negate some effects due to the "decoder_activation_fn". By default, does nothing.
+* `WorkspaceModule.log_domain_from_latent(logger, z, name, max_examples=None, step=None)` logic to log domain from the latent representation. By default, calls `WorkspaceModule.log_domain(logger, WorkspaceModule.decode(z), name, max_examples, step)`.
 
 ## When is `WorkspaceModule.adapt(z)` useful?
 A typical example is when using classification, you might want to use a cross-entropy loss.
