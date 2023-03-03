@@ -119,13 +119,13 @@ When the runs are complete, you can use the `slurm/compress.py` file to compress
 First, ensure you have set the `slurm.run_work_directory` in the config file; otherwise, provide it as an extra argument to the following command with the same value used for the `slurm/launch.py`.
 
 ```bash
-python3 slurm/compress.py [--before <int>] [--after <int>] [-n <name>] [-d] [--dry-run]
+python3 slurm/compress.py ['--before=<int>'] ['--after=<int>'] ['-n=<name>'] [-d] [--dry-run]
 ```
 
 Options:
-* `--before` <int> Compresses run IDs before the given number,
-* `--after` <int> Compresses run IDs after the given number,
-* `-n` <name> Name of the compressed file. Defaults to "compressed_{datetime.now()}".
+* `'--before=<int>'` Compresses run IDs before the given number,
+* `'--after=<int>'` Compresses run IDs after the given number,
+* `'-n=<name>'` Name of the compressed file. Defaults to "compressed_{datetime.now()}".
 * `-d` Deletes the experiment folders after compressing them.
 * `--dry-run` Performs a dry-run (shows what will happen without doing it).
 
