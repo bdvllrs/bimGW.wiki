@@ -91,5 +91,44 @@ python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.dem
 python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.]" "global_workspace.prop_labelled_images=[1.]" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.--grid-search=$gridSearchParams"
 ```
 
+## Synchronizing wandb logs
+On some clusters (jean-zay, calmip for example) there is no internet access for the computing nodes, so wandb cannot upload the logs on the website live.
+
+At the end of the runs, go to the wandb directory (the one defined in the config `loggers[k].args.save_dir`, where k is the index of the WandbLogger) and use:
+
+```bash
+wandb sync wandb/offline-run_YYYYMMDD_*
+```
+This synchronizes every run that started on a specific day (YYYY for the year, MM for the month, DD for the day).
+
+Then, use 
+```bash
+wandb sync --clean
+```
+
+to clean synced run from the directory. Wandb creates many files, which must be cleaned once uploaded to the wandb servers.
+Here is more information on `wandb sync`: [https://docs.wandb.ai/ref/cli/wandb-sync](https://docs.wandb.ai/ref/cli/wandb-sync).
+
+## Tidy up
+The experiments generate a lot of artifacts:
+* copy of the project file and config
+* model checkpoints
+* wandb logs
+
+When the runs are complete, you can use the `slurm/compress.py` file to compress the experiment files into a tar.gz archive.
+First, ensure you have set the `slurm.run_work_directory` in the config file; otherwise, provide it as an extra argument to the following command with the same value used for the `slurm/launch.py`.
+
+```bash
+python3 slurm/compress.py [--before <int>] [--after <int>] [-n <name>] [-d] [--dry-run]
+```
+
+Options:
+* `--before` <int> Compresses run IDs before the given number,
+* `--after` <int> Compresses run IDs after the given number,
+* `-n` <name> Name of the compressed file. Defaults to "compressed_{datetime.now()}".
+* `-d` Deletes the experiment folders after compressing them.
+* `--dry-run` Performs a dry-run (shows what will happen without doing it).
+
+
 ## Up next
 [← Making Plots](https://github.com/bdvllrs/bimGW/wiki/Making-plots)
