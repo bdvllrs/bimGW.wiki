@@ -91,11 +91,19 @@ from bim_gw.utils import registries
 
 domain_name = "cls"
 
+@registries.register_domain(domain_name)
 def load_cls_domain_callback(args, img_size=None):
     return ClassificationModule.load_from_checkpoint(args.global_workspace.cls_checkpoint)
 
-registries.register_domain(domain_name, load_cls_domain_callback)
 # You can later access one domain with `registries.get_domain(domain_name)`
+```
+
+Or similarly, to add without a decorator:
+
+```python
+from bim_gw.utils import registries
+
+add_domain_to_registry("cls", lambda args, img_size=None: ClassificationModule.load_from_checkpoint(args.global_workspace.cls_checkpoint))
 ```
 
 That's it! Now the `get_domains` helper function will be able to load your domain module.
