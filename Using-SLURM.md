@@ -38,14 +38,14 @@ slurm:
 
 ## Grid search
 You may want to do a grid search to perform some ablations.
-It can easily be done by adding the `slurm.--grid_search` argument
+It can easily be done by adding the `slurm.grid_search` argument
 
 
 ```yaml
 slurm:
   script: train
   ...
-  "--grid-search": ['losses.coefs.cycles', 'losses.coefs.demi_cycles']  # tells that we will do a grid-search on these parameters
+  grid_search: ['losses.coefs.cycles', 'losses.coefs.demi_cycles']  # tells that we will do a grid-search on these parameters
   slurm:
       "-J": "name_of_job"
       ...
@@ -72,9 +72,9 @@ export propLabels="[0.0001,0.002,0.001,0.02,0.01,0.2,0.1,1.]" && \
 export selectedDomains="['v','attr']" && \
 export coefOptions="[0.,0.1,1.,10.]"
 export gridSearchParams="['losses.coefs.cycles','losses.coefs.demi_cycles','losses.coefs.contrastive','global_workspace.prop_labelled_images']" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.translation=1." "losses.coefs.contrastive=[0.,0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.--grid-search=$gridSearchParams" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.--grid-search=$gridSearchParams" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.]" "global_workspace.prop_labelled_images=[1.]" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.--grid-search=$gridSearchParams"
+python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.translation=1." "losses.coefs.contrastive=[0.,0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams" && \
+python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams" && \
+python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.]" "global_workspace.prop_labelled_images=[1.]" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams"
 ```
 
 ### Ablation vision-text model
@@ -86,9 +86,9 @@ export propLabels="[0.0001,0.002,0.001,0.02,0.01,0.2,0.1,1.]" && \
 export selectedDomains="['v','t']" && \
 export coefOptions="[0.,0.1,1.,10.]"
 export gridSearchParams="['losses.coefs.cycles','losses.coefs.demi_cycles','losses.coefs.contrastive','global_workspace.prop_labelled_images']" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.translation=1." "losses.coefs.contrastive=[0.,0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.--grid-search=$gridSearchParams" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.--grid-search=$gridSearchParams" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.]" "global_workspace.prop_labelled_images=[1.]" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.--grid-search=$gridSearchParams"
+python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.translation=1." "losses.coefs.contrastive=[0.,0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams" && \
+python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams" && \
+python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.]" "global_workspace.prop_labelled_images=[1.]" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams"
 ```
 
 ## Synchronizing wandb logs
@@ -97,9 +97,14 @@ On some clusters (jean-zay, calmip for example) there is no internet access for 
 At the end of the runs, go to the wandb directory (the one defined in the config `loggers[k].args.save_dir`, where k is the index of the WandbLogger) and use:
 
 ```bash
+wandb sync --sync-all
+```
+to synchronize everything, or
+
+```bash
 wandb sync wandb/offline-run_YYYYMMDD_*
 ```
-This synchronizes every run that started on a specific day (YYYY for the year, MM for the month, DD for the day).
+to synchronize every run that started on a specific day (YYYY for the year, MM for the month, DD for the day).
 
 Then, use 
 ```bash
