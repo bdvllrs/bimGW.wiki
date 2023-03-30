@@ -10,7 +10,7 @@ The GW module can encode multimodal representations into a common latent space.
 
 It uses encoders and decoders (ev, el, dv, dl in the figure) to translate the unimodal representations to the GW state and back.
 
-The encoder and decoder class used for the translation is defined by each module's `module.workspace_encoder_cls` and `module.workspace_decoder_cls` attributes.
+The encoder and decoder class used for the translation is defined by each module's `module.domain_specs.workspace_encoder_cls` and `module.domain_specs.workspace_decoder_cls` attributes.
 
 By default, the encoders and decoders from [this file](https://github.com/bdvllrs/bimGW/blob/ce5058b910ed7a96e1707583826682b1afd8088c/bim_gw/modules/workspace_encoders.py) are used.
 
