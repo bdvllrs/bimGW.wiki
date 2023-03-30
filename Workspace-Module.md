@@ -4,13 +4,35 @@ They are unimodal modules that can encode an input in its domain into (a) latent
 
 ![Architecture of the model](https://github.com/bdvllrs/bimGW/blob/d6ea01b805f3b3b053e7132fda27acf754965121/images/architecture.png)
 
-## Attributes
-It must have the following attributes:
-* `WorkspaceModule.output_dims = [z_size]` is a list of dimensions for all the latent vectors. For example, if your latent representation contains a vector of dimension 2 and one of dim 3, `self.output_dims = [2, 3]`.
-* `WorkspaceModule.decoder_activation_fn = [torch.tanh]` a list of activation functions for the corresponding latent vectors.
-* `WorkspaceModule.losses = [F.mse_loss]` a list of losses to evaluate the GW translations. The loss must compare the output of `GlobalWorkspace.predict(s)` and `WorkspaceModule.encode(x)` (note that there is no `.adapt` here).
-* `WorkspaceModule.workspace_encoder_cls` (optional) is the class to translate the unimodal latent representations to the GW. The default is a generic domain encoder.
-* `WorkspaceModule.workspace_decoder_cls` (optional) is the class to translate the GW representation to the unimodal latent representation. The default is a generic domain decoder.
+## Domain specification
+A WorkspaceModule must provide to the `super.__init__` a `DomainSpec` object with the following information:
+
+```python
+from bim_gw.modules.domain_modules.domain_module import DomainModule, DomainSpecs
+from bim_gw.modules.workspace_encoders import DomainDecoder, DomainEncoder
+
+class DomainModule(DomainModule):
+
+   def __init__(self):
+        super().__init__(          
+            DomainSpecs(
+                # Mandatory values
+                input_keys=["img"],  # the list of all input keys of the related DomainItems
+                latent_keys=["z_img"],  # the list of all latent keys that this module will produce.
+                # A dict mapping the latent keys to their dimensions.
+                output_dims={"z_img": 12},
+                decoder_activation_fn={"z_img": None},  # A dict mapping the latent keys with its activation function
+                losses={"z_img": F.mse_loss},  # a dict mapping the latent keys to its loss function
+
+                # Optional values
+                workspace_encoder_cls=DomainEncoder  # Class to encode the unimodal latent representations to the GW. Defaults to DomainEncoder
+                workspace_decoder_cls=DomainDecoder  # Class to decode the GW to the unimodal latent representations. Defaults to DomainDecoder
+            )
+        )
+        
+        # You can then access the spec via:
+        specs = self.domain_specs
+```
 
 
 ## Methods to implement
@@ -36,46 +58,49 @@ def nll_loss(x, y):
 
 class ClassificationModule(DomainModule):
     def __init__(self, num_classes):
-        super().__init__()
+        super().__init__(          
+            DomainSpecs(
+                # One classification with num_classes defines the output dimensions
+                input_keys=["cls"],
+                latent_keys=["one_hot"], 
+                output_dims={"one_hot": num_classes},
+                # Apply a softmax to prepare for the Negative Log-Likelihood loss
+                decoder_activation_fn={"one_hot": torch.nn.LogSoftmax(dim=1)},  
+                # This means that after translation from the GW, a log-softmax function will be applied.
+                # Note that this is not the same format as the latent representation coming from encode.
+                # We will need to change this with self.adapt.
+                losses={"one_hot": nll_loss},  
+                # We will use the default encoder and decoders, so there is no need to specify `self.workspace_encoder_cls` and `self.workspace_decoder_cls`.
+            )
+        )
 
         self.num_classes = num_classes
-
-        self.output_dims = [num_classes]  # One classification with num_classes defines the output dimensions
-        self.decoder_activation_fn = [torch.nn.LogSoftmax(dim=1)]  # Apply a softmax to prepare for the Negative Log-Likelihood loss
-        # This means that after translation from the GW, a log-softmax function will be applied.
-        # Note that this is not the same format as the latent representation coming from encode.
-        # We will need to change this with self.adapt.
-        self.losses = [nll_loss]
-
-        # We will use the default encoder and decoders, so there is no need to specify `self.workspace_encoder_cls` and `self.workspace_decoder_cls`.
 
     def encode(self, x):
         # we assume x is an integer representing the class
         # we need to transform it into a one-hot vector
         # we need to return a list of vector, so we just put the one-hot in a list.
-        return [F.one_hot(x, self.num_classes).type_as(torch.float32)]
+        return {"one_hot": F.one_hot(x['cls'], self.num_classes).type_as(torch.float32)}
 
     def adapt(self, z):
         # now the input is a log-softmax. We want a one-hot vector (or close to one)
         # We simply need to use the exponential!
-        return [z[0].exp()]  # we get a list with only one element corresponding to the output of self.encode
+        return {"one_hot": z["one_hot"].exp()}  # we get a list with only one element corresponding to the output of self.encode
    
     def decode(self, z):
         # Now, we want to go back to the integer class
-        return [torch.argmax(z[0], dim=-1)]  # we get a list with only one element corresponding to the output of self.encode
+        return {"cls": torch.argmax(z["one_hot"], dim=-1)}  # we get a list with only one element corresponding to the output of self.encode
 
     def log_domain(self, logger, x, name, max_examples=None, step=None):
         # here is the logic to log to wandb (for example)
         # here, we will just log the class as a text
         if logger is not None:
-            classes = x[:max_examples].unsqueeze(1).tolist()
+            classes = x["cls"][:max_examples].unsqueeze(1).tolist()
             logger.log_table(name, columns=['class'], data=classes, step=step)
 ```
 
-Congratulations, this is a full unimodal module for some categorical data!
-
 ## Accuracy
-To compute an accuracy on the classification part of the model, the attribute `self.requires_acc_computation` must be set to True, and the method `compute_acc(self, acc_metric, predictions, targets)` implemented.
+To compute an accuracy on the classification part of the model, the attribute `DomainSpecs.requires_acc_computation` must be set to True, and the method `compute_acc(self, acc_metric, predictions, targets)` implemented.
 * `acc_metric`: the accuracy metric over steps or epochs. `acc_metric(pred, target)` 
 * `predictions`: output of the `self.decode` method.
 * `targets`: output of the dataloader for this domain.
