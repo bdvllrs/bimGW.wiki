@@ -7,16 +7,12 @@ When using our scripts, you can provide the path to the VAE or LM in `global_wor
 ## How to load the model
 ```python
 from bim_gw.utils.utils import get_args
-from bim_gw.datasets.simple_shapes.data_modules import add_domains_to_registry as add_simple_shapes_domains_to_registry
+import bim_gw.datasets.simple_shapes.data_modules  # this will load the simple_shapes domains to registry
 from bim_gw.modules.gw import GlobalWorkspace
 
 args = get_args()
 # get_domains only require img_size if the AttributeModule is loaded. Otherwise, it can be omitted.
 
-# Typically, necessary domains are added to the domain registry when loading the data module class.
-# As we are skipping this step for now, we will need to load the registry manually. Here, we load the necessary modules
-# for the simple_shapes dataset.
-add_simple_shapes_domains_to_registry()  # After this, we can call get_domains without issue when using the unimodal modules loaded by the simple shapes dataset.
 domain_mods = get_domains(args, args.img_size)  # load the required modules
 global_workspace = GlobalWorkspace.load_from_checkpoint(args.checkpoint, domain_mods=domain_mods, strict=False)
 ```
@@ -67,12 +63,12 @@ If `keep_domains` is omitted, the GW representation will be the sum of the proje
 predicted_latents = global_workspace.adapt(global_workspace.predict(visual_multimodal_latent))
 predicted_text_latent = predicted_latents['t']
 ```
-Note that `global_workspace.adapt` is required if we want to obtain prediction in the same form as the input. Otherwise, it is a form fit for the domain loss functions.
+Note that `global_workspace.adapt` is required to obtain prediction in the same form as the input. Otherwise, it is a form fit for the domain loss functions.
 
 ### Get back domain data
 You can use the `domain_mod.decode()` method
 ```python
-text_description, _, _ = text_model.decode(predicted_text_latent)
+decoded_outputs = text_model.decode(predicted_text_latent)
 ```
 
 ## Summary of the functions
