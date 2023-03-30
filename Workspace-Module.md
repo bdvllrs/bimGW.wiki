@@ -158,7 +158,7 @@ To create the file, then use the script `scripts/save_unimodal_latents.py`. It w
 
 That's it! Next time you run `scripts/train.py`, it will use the pre_saved_latents instead of the original module's methods.
 
-_Remark_. For the language domain, the raw data has already been transformed into BERT sequences (at the `fetchers.t.bert_latents` location), so there is no need to add pre-saved latent vectors for the BERT features.
+_Remark_. For the language domain, the raw data has already been transformed into BERT sequences (at the `domain_loader.t.bert_latents` location), so there is no need to add pre-saved latent vectors for the BERT features.
 
 ## Up next
 [← Dataset](https://github.com/bdvllrs/bimGW/wiki/Dataset) | [Global Workspace Module →](https://github.com/bdvllrs/bimGW/wiki/Global-Workspace-Module)
