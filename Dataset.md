@@ -13,7 +13,7 @@ You can configure the generation of the dataset from the config. Here are the re
 * `seed` seeds the generation of the dataset.
 * `img_size` width and height of the images.
 * `simple_shapes_path` where to save the dataset. Please take a look below for the structure of the generated dataset.
-* `fetchers.t.bert_latents` where to save the BERT features of the text domain. It is a `.npy` file.
+* `domain_loaders.t.bert_latents` where to save the BERT features of the text domain. It is a `.npy` file.
 
 ## Generated dataset
 The dataset is created in the location given by `simple_shapes_path`.
@@ -28,7 +28,7 @@ It generates different files and folders:
 * the attributes in the files `$split_labels.npy` with `$split` in `['train', 'val', 'test']`;
 * the text captions in the files `$split_captions.npy`;
 * the text caption choices in the `$split_caption_choices.npy` (choices used to create the text structure using the [text generator](https://github.com/bdvllrs/attributes-to-language));
-* the BERT features in the files `$split_${fetchers.t.bert_latents}`;
+* the BERT features in the files `$split_${domain_loaders.t.bert_latents}`;
 
 ## Load data
 ```python  
@@ -65,12 +65,14 @@ data = load_dataset(args, local_args)  # SimpleShapesDataModule instance
 data.prepare_data()
 data.setup()
 
-# {test, val}_dataloader[0] is the "in distribution," and the {test, val}_dataloader[1] is the "out of distribution" dataset if an OOD split is set.
-test_dataloader = iter(data.test_dataloader()[0])  
-available_domain_masks, domains = split_domains_available_domains(next(test_dataloader))
-# `available_domain_masks` is a dictionary of keys domain_name, and values a mask with True or False depending if the domain is available in `domains`.
+# {test, val}_dataloader["in_dist"] is the "in distribution," and the {test, val}_dataloader["ood"] is the "out-of-distribution" dataset if an OOD split is set.
+test_dataloader = iter(data.test_dataloader()["in_dist"])  
+domains = next(test_dataloader)
+vision_domain = domains["v"]
 
-available_vision_domains = domains['v'][available_domain_masks['v']]  # only keep items where a visual information is available.
+vision_sub_parts = vision_domain.sub_parts
+vision_available_masks = vision_domain.available_masks
+available_vision_domains = vision_sub_parts[vision_available_masks]  # only keep items where visual information is available.
 # The unavailable items are filled with 0 values.
 # Note that only the training set has masked items. All samples from the validation and test sets are matched.
 ```
@@ -95,7 +97,7 @@ dataset = data.train_set
 ```
 Typical dataset access:
 * `len(dataset)`, size of the dataset;
-* `domain_mask, *item_data = dataset[k]`, get first item.
+* `domain_item = dataset[k]`, get first item.
 
 
 #### Data fetchers
@@ -108,7 +110,7 @@ Typical dataset access:
 ## Dataset output format
 Let's get data from a dataloader:
 ```python
-test_dataloader = iter(data.test_dataloader()[0])  # keep the in_dist dataloader. Similar to the out-of-distribution one.
+test_dataloader = iter(data.test_dataloader()["in_dist"])  # keep the in_dist dataloader. Similar to the out-of-distribution one.
 domains = next(test_dataloader)
 ```
 
@@ -120,9 +122,10 @@ visual_domain = domains['v']
 ```
 
 `visual_domain` is a list that corresponds to the output of the visual data fetcher.
-* `visual_domain[0]` is the domain_mask. It's 0 if the domain is not available and 1 otherwise.
-* `visual_domain[1]` is the image data.
-* `generic_domain[1:]` for images, there is only one raw output (the image), but there can be several. For example, the text domain has BERT attributes, the raw text sentence, and a dictionary containing the choices to generate the sentence structure.
+* `visual_domain.available_masks` is the domain_mask. It's 0 if the domain is not available and 1 otherwise.
+* `visual_domain["img"]` is the image data.
+* `generic_domain.sub_parts` for images, there is only one raw output (the image), but there can be several. For example, the text domain has BERT attributes, the raw text sentence, and a dictionary containing the choices to generate the sentence structure.
+* `generic_domain[key] == generic_domain.sub_parts[key]`
 
 
 ## Dataset Register
