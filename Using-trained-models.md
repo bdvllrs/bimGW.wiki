@@ -19,9 +19,9 @@ global_workspace = GlobalWorkspace.load_from_checkpoint(args.checkpoint, domain_
 
 You can retrieve the different domain models:
 ```python
-visual_model = global_workspace.domain_mods['v']
-text_model = global_workspace.domain_mods['t']
-attr_model = global_workspace.domain_mods['attr']
+visual_model = global_workspace.domains['v']
+text_model = global_workspace.domains['t']
+attr_model = global_workspace.domains['attr']
 ```
 The available ones correspond to the one selected in the `global_workspace.selected_domains` configuration value.
 In the following, we will assume we have `global_workspace.selected_domains = ['v', 't']`
@@ -43,11 +43,9 @@ visual_latent = visual_model.encode(domains['v'])
 Or use the helper function to do this automatically for all domains:
 
 ```python
-latent_domains = global_workspace.encode_uni_modal(domains)
+latent_domains = global_workspace.domains.encode(domains)
 visual_latent = latent_domains['v']
 ```
-
-Note: to use the global workspace, prefer the helper over the `domain_mod.encode()` method to avoid shape issues.
 
 ### Get multimodal representations
 To get the multimodal latent representation from one domain, use the following:
@@ -66,9 +64,13 @@ predicted_text_latent = predicted_latents['t']
 Note that `global_workspace.adapt` is required to obtain prediction in the same form as the input. Otherwise, it is a form fit for the domain loss functions.
 
 ### Get back domain data
-You can use the `domain_mod.decode()` method
+You can use the `decode()` method on a domain
 ```python
 decoded_outputs = text_model.decode(predicted_text_latent)
+```
+or decode all domains:
+```python
+decoded_outputs = global_workspace.domains.decode(predicted_latents)
 ```
 
 ## Summary of the functions
