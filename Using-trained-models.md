@@ -58,10 +58,10 @@ If `keep_domains` is omitted, the GW representation will be the sum of the proje
 
 ### Get unimodal representations from the GW
 ```python
-predicted_latents = global_workspace.adapt(global_workspace.predict(visual_multimodal_latent))
+predicted_latents = global_workspace.domains.adapt(global_workspace.predict(visual_multimodal_latent))
 predicted_text_latent = predicted_latents['t']
 ```
-Note that `global_workspace.adapt` is required to obtain prediction in the same form as the input. Otherwise, it is a form fit for the domain loss functions.
+Note that `global_workspace.domains.adapt` is required to obtain prediction in the same form as the input. Otherwise, it is a form fit for the domain loss functions.
 
 ### Get back domain data
 You can use the `decode()` method on a domain
