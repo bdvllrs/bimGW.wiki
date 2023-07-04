@@ -45,7 +45,14 @@ It can easily be done by adding the `slurm.grid_search` argument
 slurm:
   script: train
   ...
-  grid_search: ['losses.coefs.cycles', 'losses.coefs.demi_cycles']  # tells that we will do a grid-search on these parameters
+  grid_search:  # tells that we will do a grid-search on these parameters
+    - losses.coefs.cycles
+    - losses.coefs.demi_cycles 
+  grid_search_exclude:  # list of groups of parameters to remove from the grid_search.
+    - "losses.coefs.translation": 0.0  # for example, we never all params set to 0 at the same time here
+      "losses.coefs.contrastive": 0.0
+      "losses.coefs.demi_cycles": 0.0
+      "losses.coefs.cycles": 0.0
   slurm:
       "-J": "name_of_job"
       ...
