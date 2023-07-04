@@ -49,20 +49,28 @@ slurm:
     - losses.coefs.cycles
     - losses.coefs.demi_cycles 
   grid_search_exclude:  # list of groups of parameters to remove from the grid_search.
-    - "losses.coefs.translation": 0.0  # for example, we never all params set to 0 at the same time here
-      "losses.coefs.contrastive": 0.0
-      "losses.coefs.demi_cycles": 0.0
-      "losses.coefs.cycles": 0.0
+    - losses.coefs.translation: 0.0  # for example, we never all params set to 0 at the same time here
+      losses.coefs.contrastive: 0.0
+      losses.coefs.demi_cycles: 0.0
+      losses.coefs.cycles: 0.0
   slurm:
-      "-J": "name_of_job"
+      "-J": name_of_job
       ...
       "--output": "path/to/store/logs/%A_%a.log"
-      "--array": "auto"  # start an array job. "auto" is automatically filled with the number of runs in the grid search.
+      "--array": auto  # start an array job. "auto" is automatically filled with the number of runs in the grid search.
 
 losses:
   coefs:
-    cycles: [0., 0.1, 1., 10.]  # instead of a single value, a list of all options for the grid-search
-    demi_cycles: [0., 0.1, 1., 10.]
+    cycles: 
+      - 0.  # instead of a single value, a list of all options for the grid-search
+      - 0.1
+      - 1.
+      - 10.
+    demi_cycles: 
+      - 0.
+      - 0.1
+      - 1.
+      - 10.
     translation: 1.
     contrastive: 0.
 ```
