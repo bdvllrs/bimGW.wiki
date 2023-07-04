@@ -65,30 +65,40 @@ When calling `slurm/launch.py`, you can add CLI parameters to override some opti
 ## Typical bash commands
 ### Ablation vision-attribute model
 
-```bash 
-export expName="train_gw_attr" && \
-export seed="0" && \
-export propLabels="[0.0001,0.002,0.001,0.02,0.01,0.2,0.1,1.]" && \
-export selectedDomains="['v','attr']" && \
-export coefOptions="[0.,0.1,1.,10.]"
-export gridSearchParams="['losses.coefs.cycles','losses.coefs.demi_cycles','losses.coefs.contrastive','global_workspace.prop_labelled_images']" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.translation=1." "losses.coefs.contrastive=[0.,0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.]" "global_workspace.prop_labelled_images=[1.]" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams"
+```bash
+python3 slurm/launch.py \
+"slurm.slurm.-J=train_gw_attr" \
+"seed=0" \
+"losses.coefs.demi_cycles=[0.,0.1,1.,10.]" \
+"losses.coefs.cycles=[0.,0.1,1.,10.]" \
+"losses.coefs.translation=[0.,1.]" \
+"losses.coefs.contrastive=[0.,0.1]" \
+"global_workspace.prop_labelled_images=[0.0001,0.002,0.001,0.02,0.01,0.2,0.1,1.]" \
+"global_workspace.selected_domains=['v','attr']" \
+"slurm.script=train" \
+"slurm.slurm.--output=\${oc.env:SLURM_OUTPUT_LOG_DIR}/%A_%a.log" \
+"slurm.slurm.--array='auto'" \
+"slurm.grid_search=['losses.coefs.cycles','losses.coefs.demi_cycles','losses.coefs.contrastive','global_workspace.prop_labelled_images']" \
+"slurm.grid_search_exclude=[{'losses.coefs.translation': 0.0, 'losses.coefs.demi_cycles': 0.0, 'losses.coefs.cycles': 0.0, 'losses.coefs.contrastive': 0.0}]"
 ```
 
 ### Ablation vision-text model
 
-```bash 
-export expName="train_gw_t" && \
-export seed="0" && \
-export propLabels="[0.0001,0.002,0.001,0.02,0.01,0.2,0.1,1.]" && \
-export selectedDomains="['v','t']" && \
-export coefOptions="[0.,0.1,1.,10.]"
-export gridSearchParams="['losses.coefs.cycles','losses.coefs.demi_cycles','losses.coefs.contrastive','global_workspace.prop_labelled_images']" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.translation=1." "losses.coefs.contrastive=[0.,0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.1]" "global_workspace.prop_labelled_images=$propLabels" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams" && \
-python3 slurm/launch.py "slurm.slurm.-J=$expName" "seed=$seed" "losses.coefs.demi_cycles=$coefOptions" "losses.coefs.cycles=$coefOptions" "losses.coefs.supervision=0." "losses.coefs.contrastive=[0.]" "global_workspace.prop_labelled_images=[1.]" "global_workspace.selected_domains=$selectedDomains" "slurm.slurm.--array='auto'" "slurm.grid_search=$gridSearchParams"
+```bash
+python3 slurm/launch.py \
+"slurm.slurm.-J=train_gw_t" \
+"seed=0" \
+"losses.coefs.demi_cycles=[0.,0.1,1.,10.]" \
+"losses.coefs.cycles=[0.,0.1,1.,10.]" \
+"losses.coefs.translation=[0.,1.]" \
+"losses.coefs.contrastive=[0.,0.1]" \
+"global_workspace.prop_labelled_images=[0.0001,0.002,0.001,0.02,0.01,0.2,0.1,1.]" \
+"global_workspace.selected_domains=['v','t']" \
+"slurm.script=train" \
+"slurm.slurm.--output=\${oc.env:SLURM_OUTPUT_LOG_DIR}/%A_%a.log" \
+"slurm.slurm.--array='auto'" \
+"slurm.grid_search=['losses.coefs.cycles','losses.coefs.demi_cycles','losses.coefs.contrastive','global_workspace.prop_labelled_images']" \
+"slurm.grid_search_exclude=[{'losses.coefs.translation': 0.0, 'losses.coefs.demi_cycles': 0.0, 'losses.coefs.cycles': 0.0, 'losses.coefs.contrastive': 0.0}]"
 ```
 
 ## Synchronizing wandb logs
